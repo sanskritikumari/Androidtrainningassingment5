@@ -1,0 +1,5 @@
+GET /posts           → HTTP 200 · 269 ms · 2726 bytes · application/json; charset=utf-8 | items=10 | error=none | first=#1 sunt aut facere repellat provident occaecati excepturi optio reprehenderit | thread=main
+GET /posts/1         → HTTP 200 · 37 ms · 292 bytes · application/json; charset=utf-8 | items=1 | error=none | first=#1 sunt aut facere repellat provident occaecati excepturi optio reprehenderit | thread=main
+GET /users           → HTTP 200 · 27 ms · 5645 bytes · application/json; charset=utf-8 | items=10 | error=none | first=Leanne Graham (@Bret) | thread=main
+POST /posts          → HTTP 201 · 127 ms · 108 bytes · application/json; charset=utf-8 | items=1 | error=none | first=Created: id 101 | thread=main
+GET /posts/99999     → HTTP 404 · 26 ms · 2 bytes · application/json; charset=utf-8 | items=0 | error=http | first= | thread=main

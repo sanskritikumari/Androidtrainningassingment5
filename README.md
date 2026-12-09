@@ -45,3 +45,17 @@ Errors: Network/transport · Timeout · Http(non-2xx) · Parsing/decoding
 ## Run it
 **Android:** open `android/` in Android Studio, or use `./gradlew testDebugUnitTest` / `./gradlew connectedDebugAndroidTest`.
 **iOS:** `brew install xcodegen && cd ios && xcodegen generate && open NetworkLayer.xcodeproj`
+
+## Screenshots: live API, from the CI runs
+
+**Android emulator**
+
+| GET /posts | GET /users | POST /posts | GET 404 |
+|---|---|---|---|
+| ![](docs/screenshots/android/1_get_posts.png) | ![](docs/screenshots/android/3_get_users.png) | ![](docs/screenshots/android/4_post_create.png) | ![](docs/screenshots/android/5_get_404.png) |
+
+**iPhone simulator**
+
+| GET /posts | GET /users | POST /posts | GET 404 |
+|---|---|---|---|
+| ![](docs/screenshots/ios/1_get_posts.png) | ![](docs/screenshots/ios/3_get_users.png) | ![](docs/screenshots/ios/4_post_create.png) | ![](docs/screenshots/ios/5_get_404.png) |

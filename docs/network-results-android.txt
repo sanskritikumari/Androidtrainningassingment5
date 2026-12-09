@@ -1,0 +1,5 @@
+GET /posts           HTTP 200 | 479 ms | 2726 bytes | items=10 | first=#1 sunt aut facere repellat provident occaecati excepturi optio reprehenderit | error=null | callback thread=main
+GET /posts/1         HTTP 200 | 19 ms | 292 bytes | items=1 | first=#1 sunt aut facere repellat provident occaecati excepturi optio reprehenderit | error=null | callback thread=main
+GET /users           HTTP 200 | 24 ms | 5645 bytes | items=10 | first=Leanne Graham (@Bret) | error=null | callback thread=main
+POST /posts          HTTP 201 | 32 ms | 120 bytes | items=1 | first=Created: id 101 | error=null | callback thread=main
+GET /posts/99999     HTTP 404 | 57 ms | 2 bytes | items=0 | first=null | error=Http | callback thread=main
