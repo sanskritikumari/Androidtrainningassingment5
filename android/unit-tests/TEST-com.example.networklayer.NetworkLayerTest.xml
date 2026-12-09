@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.networklayer.NetworkLayerTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-09T09:34:29" hostname="ip-10-0-132-35" time="0.383">
+  <properties/>
+  <testcase name="nothingListening_becomesNetworkError" classname="com.example.networklayer.NetworkLayerTest" time="0.05"/>
+  <testcase name="get_list_isParsedIntoModels" classname="com.example.networklayer.NetworkLayerTest" time="0.016"/>
+  <testcase name="slowServer_becomesTimeout" classname="com.example.networklayer.NetworkLayerTest" time="0.303"/>
+  <testcase name="non2xx_becomesHttpError" classname="com.example.networklayer.NetworkLayerTest" time="0.005"/>
+  <testcase name="badJson_becomesParsingError" classname="com.example.networklayer.NetworkLayerTest" time="0.002"/>
+  <testcase name="get_single_and_nestedObjects" classname="com.example.networklayer.NetworkLayerTest" time="0.003"/>
+  <testcase name="post_sendsJsonBody_andParsesCreatedObject" classname="com.example.networklayer.NetworkLayerTest" time="0.002"/>
+  <testcase name="builder_buildsUrlQueryAndHeaders" classname="com.example.networklayer.NetworkLayerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
