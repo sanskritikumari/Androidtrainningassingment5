@@ -36,7 +36,7 @@ Errors: Network/transport · Timeout · Http(non-2xx) · Parsing/decoding
 ```
 
 ## Tests
-- **Offline:** Android against a local fake server (the JDK's built-in `HttpServer`); iOS through a
+- **Offline:** Android against a local fake HTTP server on a plain `ServerSocket`; iOS through a
   stub `URLProtocol`. They check GET/POST, headers, JSON bodies, nested parsing, 404, bad JSON,
   timeout and offline errors.
 - **Live:** UI tests tap every request against the real dummy API on an Android emulator and an

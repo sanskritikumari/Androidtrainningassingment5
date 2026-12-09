@@ -30,7 +30,7 @@ dependencies {
     // (java.net.HttpURLConnection, org.json, android.app.Activity, java.util.concurrent).
 
     // Unit tests on the JVM: org.json is part of Android but only stubbed on the JVM, so tests
-    // need a real implementation. The fake server is the JDK's built-in com.sun.net.httpserver.
+    // need a real implementation. The fake HTTP server in the tests is a plain java.net.ServerSocket.
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20231013")
 

@@ -7,8 +7,6 @@ import com.example.networklayer.network.ApiError
 import com.example.networklayer.network.HttpClient
 import com.example.networklayer.network.HttpMethod
 import com.example.networklayer.network.HttpRequest
-import com.sun.net.httpserver.HttpExchange
-import com.sun.net.httpserver.HttpServer
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -16,66 +14,79 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.net.InetSocketAddress
+import java.net.InetAddress
+import java.net.Socket
+import kotlin.concurrent.thread
 import java.net.ServerSocket
 import java.util.concurrent.Executor
 
 /**
- * Offline tests of the network layer against a LOCAL fake server (the JDK's built-in HttpServer),
+ * Offline tests of the network layer against a LOCAL fake server (a tiny ServerSocket server),
  * so GET/POST, headers, status codes, JSON parsing and every error type are tested deterministically.
  */
 class NetworkLayerTest {
 
-    private lateinit var server: HttpServer
+    private lateinit var server: ServerSocket
     private lateinit var baseUrl: String
-    private var lastMethod = ""
-    private var lastQuery: String? = null
-    private var lastBody = ""
-    private var lastHeaders = mapOf<String, String>()
+    @Volatile private var lastMethod = ""
+    @Volatile private var lastQuery: String? = null
+    @Volatile private var lastBody = ""
+    @Volatile private var lastHeaders = mapOf<String, String>()
     private val direct = Executor { it.run() }
 
-    private fun HttpExchange.reply(code: Int, json: String) {
-        lastMethod = requestMethod
-        lastQuery = requestURI.query
-        lastBody = requestBody.bufferedReader().readText()
-        lastHeaders = requestHeaders.mapValues { it.value.joinToString() }
-        val bytes = json.toByteArray()
-        responseHeaders.add("Content-Type", "application/json; charset=utf-8")
-        sendResponseHeaders(code, bytes.size.toLong())
-        responseBody.use { it.write(bytes) }
+    /**
+     * A tiny HTTP/1.1 server on a plain ServerSocket (built into Java): reads the request line,
+     * headers and body, records them, and answers from a small routing table.
+     */
+    private fun handle(socket: Socket) = socket.use { s ->
+        val input = s.getInputStream().bufferedReader(Charsets.UTF_8)
+        val requestLine = input.readLine() ?: return
+        val (method, target) = requestLine.split(" ").let { it[0] to it[1] }
+        val headers = mutableMapOf<String, String>()
+        while (true) {
+            val line = input.readLine() ?: break
+            if (line.isEmpty()) break
+            val i = line.indexOf(':')
+            headers[line.substring(0, i).trim()] = line.substring(i + 1).trim()
+        }
+        val length = headers.entries.firstOrNull { it.key.equals("Content-Length", true) }?.value?.toInt() ?: 0
+        val body = CharArray(length).also { var read = 0; while (read < length) { val n = input.read(it, read, length - read); if (n < 0) break; read += n } }
+        val path = target.substringBefore('?')
+        lastMethod = method; lastQuery = target.substringAfter('?', "").ifEmpty { null }
+        lastBody = String(body); lastHeaders = headers
+
+        val (code, json) = when {
+            method == "POST" && path == "/posts" -> 201 to JSONObject(lastBody).put("id", 101).toString()
+            path == "/posts" -> 200 to """[{"userId":1,"id":1,"title":"first","body":"b1"},{"userId":1,"id":2,"title":"second","body":"b2"}]"""
+            path == "/posts/1" -> 200 to """{"userId":1,"id":1,"title":"first","body":"b1"}"""
+            path == "/users" -> 200 to """[{"id":1,"name":"Leanne Graham","username":"Bret","email":"a@b.c","phone":"1","website":"x.org",
+                "address":{"street":"Kulas Light","city":"Gwenborough","zipcode":"92998"},
+                "company":{"name":"Romaguera-Crona","catchPhrase":"Multi-layered"}}]"""
+            path == "/broken" -> 200 to """{"id": 1, "title": """
+            path == "/slow" -> { Thread.sleep(1_500); 200 to "{}" }
+            else -> 404 to "{}"
+        }
+        val bytes = json.toByteArray(Charsets.UTF_8)
+        val reason = mapOf(200 to "OK", 201 to "Created", 404 to "Not Found")[code] ?: "Status"
+        val out = s.getOutputStream()
+        out.write(("HTTP/1.1 $code $reason\r\nContent-Type: application/json; charset=utf-8\r\n" +
+            "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray())
+        out.write(bytes)
+        out.flush()
     }
 
     @Before fun startServer() {
-        server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/posts") { ex ->
-            when {
-                ex.requestMethod == "POST" -> {
-                    lastBody = ex.requestBody.bufferedReader().readText()
-                    val sent = JSONObject(lastBody)
-                    val echo = JSONObject(lastBody).put("id", 101).toString()
-                    lastMethod = "POST"; lastHeaders = ex.requestHeaders.mapValues { it.value.joinToString() }
-                    val bytes = echo.toByteArray()
-                    ex.sendResponseHeaders(if (sent.has("title")) 201 else 400, bytes.size.toLong())
-                    ex.responseBody.use { it.write(bytes) }
-                }
-                ex.requestURI.path == "/posts" -> ex.reply(200,
-                    """[{"userId":1,"id":1,"title":"first","body":"b1"},{"userId":1,"id":2,"title":"second","body":"b2"}]""")
-                ex.requestURI.path == "/posts/1" -> ex.reply(200, """{"userId":1,"id":1,"title":"first","body":"b1"}""")
-                else -> ex.reply(404, "{}")
+        server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+        thread(isDaemon = true) {
+            while (!server.isClosed) {
+                val client = try { server.accept() } catch (e: Exception) { break }
+                thread(isDaemon = true) { runCatching { handle(client) } }
             }
         }
-        server.createContext("/users") { ex ->
-            ex.reply(200, """[{"id":1,"name":"Leanne Graham","username":"Bret","email":"a@b.c","phone":"1","website":"x.org",
-                "address":{"street":"Kulas Light","city":"Gwenborough","zipcode":"92998"},
-                "company":{"name":"Romaguera-Crona","catchPhrase":"Multi-layered"}}]""")
-        }
-        server.createContext("/broken") { ex -> ex.reply(200, """{"id": 1, "title": """) }
-        server.createContext("/slow") { ex -> Thread.sleep(1_500); ex.reply(200, "{}") }
-        server.start()
-        baseUrl = "http://127.0.0.1:${server.address.port}"
+        baseUrl = "http://127.0.0.1:${server.localPort}"
     }
 
-    @After fun stopServer() = server.stop(0)
+    @After fun stopServer() = server.close()
 
     private fun api(http: HttpClient = HttpClient()) = ApiClient(baseUrl, http, worker = direct, callbackExecutor = direct)
 
