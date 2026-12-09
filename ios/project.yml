@@ -1,0 +1,59 @@
+# XcodeGen spec: `xcodegen generate` creates NetworkLayer.xcodeproj from this file.
+name: NetworkLayer
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  NetworkLayer:
+    type: application
+    platform: iOS
+    sources: [NetworkLayer]
+    info:
+      path: NetworkLayer/Info.plist
+      properties:
+        CFBundleDisplayName: Network Layer
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.NetworkLayer
+        TARGETED_DEVICE_FAMILY: "1"
+  NetworkLayerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [NetworkLayerTests]
+    dependencies:
+      - target: NetworkLayer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.NetworkLayerTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/NetworkLayer.app/NetworkLayer"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  NetworkLayerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [NetworkLayerUITests]
+    dependencies:
+      - target: NetworkLayer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.NetworkLayerUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: NetworkLayer
+schemes:
+  NetworkLayer:
+    build:
+      targets:
+        NetworkLayer: all
+        NetworkLayerTests: [test]
+        NetworkLayerUITests: [test]
+    test:
+      targets: [NetworkLayerTests, NetworkLayerUITests]

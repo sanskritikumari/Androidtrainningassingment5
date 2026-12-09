@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="btn_get_posts" type="id" />
+    <item name="btn_get_post" type="id" />
+    <item name="btn_get_users" type="id" />
+    <item name="btn_get_missing" type="id" />
+    <item name="btn_post" type="id" />
+    <item name="input_title" type="id" />
+    <item name="input_body" type="id" />
+    <item name="status" type="id" />
+    <item name="cards" type="id" />
+    <item name="raw" type="id" />
+    <item name="scroll" type="id" />
+</resources>
